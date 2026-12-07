@@ -800,11 +800,16 @@ App.data = (function () {
       const d = new Date(art.date + 'T00:00:00');
       d.setDate(d.getDate() + day + 1);
       d.setHours(hour, min, 0, 0);
+      // 评论时间不允许落在未来：若生成时间晚于当前时刻，
+      // 则回退为「最近 1 分钟 ~ 7 小时」内的随机时间，避免出现“刚刚”却标注未来日期的矛盾
+      let t = d.getTime();
+      const now = Date.now();
+      if (t > now) t = now - 60000 - Math.floor(rnd() * 7 * 3600 * 1000);
       list.push({
         id: 'seed-' + art.id + '-' + i,
         nick: pick(rnd, NICKS),
         text: pick(rnd, COMMENT_TEXTS),
-        time: d.getTime(),
+        time: t,
         likes: Math.floor(rnd() * 24),
         seed: true,
       });
