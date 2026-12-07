@@ -1,0 +1,156 @@
+/* ============================================================================
+ *  NEBULA BLOG · 响应式适配 responsive.css
+ * ----------------------------------------------------------------------------
+ *  断点说明：
+ *    ≤1280px  大屏笔记本：首页三栏收为两栏，右侧辅助栏下沉
+ *    ≤1024px  平板横屏：首页单栏堆叠，详情页目录侧栏改为抽屉
+ *    ≤860px   平板竖屏：导航折叠为抽屉菜单，文章卡片改为纵向
+ *    ≤640px   手机端：全面压缩字号与间距，隐藏次要信息
+ *  目标：电脑 / 平板 / 手机三端布局无错乱、样式无偏移、交互无失效
+ * ==========================================================================*/
+
+@media (max-width: 1280px) {
+  .home-layout { grid-template-columns: 220px 1fr; }
+  /* 右侧辅助栏在窄屏时移到主列下方并改为多列排布 */
+  .home-layout > .home-aside {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  .home-layout > .home-aside .side-sticky { position: static; }
+  .footer-grid { grid-template-columns: 1.4fr 1fr 1fr; }
+}
+
+@media (max-width: 1024px) {
+  .container { padding: 0 16px; }
+  .detail-wrap { grid-template-columns: 1fr; }
+  .detail-side {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .detail-side > * { flex: 1 1 260px; }
+  .toc-box { max-height: 260px; }
+  .message-layout { grid-template-columns: 1fr; }
+  .hero { min-height: auto; padding: 112px 0 44px; }
+  .read-percent { top: 68px; right: 10px; }
+}
+
+@media (max-width: 860px) {
+  /* ---------- 导航栏折叠为抽屉 ---------- */
+  .nav { height: 62px; gap: 12px; padding: 0 14px; }
+  .nav-toggle { display: grid; }
+  .logo-slogan { display: none; }
+  .search-box { width: 150px; }
+  .search-box:focus-within { width: 190px; }
+
+  .nav-menu {
+    position: fixed;
+    top: 62px; left: 0; right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 14px;
+    margin: 0;
+    background: var(--panel-strong);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 20px 44px -24px rgba(0, 0, 0, .9);
+    transform: translateY(-14px);
+    opacity: 0;
+    visibility: hidden;
+    transition: all var(--t-mid) var(--ease);
+  }
+  .nav-menu.open { transform: none; opacity: 1; visibility: visible; }
+  .nav-item { padding: 12px 14px; font-size: 15px; }
+  .nav-item::after { left: 14px; right: auto; width: 24px; }
+
+  /* ---------- 首页布局 ---------- */
+  .home-layout { grid-template-columns: 1fr; }
+  .home-layout > .home-aside { grid-template-columns: 1fr; }
+  .article-card { grid-template-columns: 1fr; }
+  .ac-cover { min-height: 110px; }
+  .adj-nav { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .hero-meta { gap: 18px; }
+  .deco-orb.o1 { width: 200px; height: 200px; }
+  .deco-ring.r1 { width: 180px; height: 180px; }
+}
+
+@media (max-width: 640px) {
+  body { font-size: 14px; }
+  .container { padding: 0 13px; }
+  .section { margin: 38px 0; }
+  .section-title { font-size: 18px; }
+
+  /* 导航 */
+  .nav-right .search-box { display: none; }
+  .nav-logo .logo-text { font-size: 17px; }
+
+  /* 首页 */
+  .hero { padding: 96px 0 34px; }
+  .hero-title { font-size: clamp(26px, 8.4vw, 38px); }
+  .hero-sub { font-size: 13.5px; }
+  .hero-actions .btn { flex: 1; }
+  .hero-meta { gap: 14px; }
+  .hero-meta-item .hm-num { font-size: 18px; }
+  .deco-orb.o2, .deco-orb.o3, .deco-ring.r2, .deco-ring.r3 { display: none; }
+
+  /* 卡片 */
+  .card { padding: 16px; }
+  .article-card { padding: 14px; }
+  .ac-title { font-size: 16.5px; }
+  .ac-footer { gap: 6px 12px; font-size: 11.5px; }
+  .ac-footer .ac-time-full { display: none; }
+
+  /* 统计 */
+  .stat-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .stat-num { font-size: 21px; }
+  .stat-card { padding: 14px 12px; }
+
+  /* 详情页 */
+  .reader { padding: 22px 16px 32px; border-radius: var(--r-lg); }
+  .detail-title { font-size: 23px; }
+  .prose { font-size: var(--reader-font-size); }
+  .prose h2 { font-size: 1.32em; }
+  .comment-section { padding: 20px 14px; }
+  .comment-form-row { flex-direction: column; }
+
+  /* 工具栏 */
+  .toolbar { right: 10px; bottom: 14px; gap: 7px; }
+  .tool-btn { width: 40px; height: 40px; }
+  .tool-btn::after { display: none; }
+
+  /* 分页 */
+  .page-btn { min-width: 34px; height: 34px; }
+  .page-jump { margin-left: 0; }
+
+  /* 页脚 */
+  .footer-grid { grid-template-columns: 1fr; gap: 22px; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; }
+
+  /* 弹窗 */
+  .modal { max-height: 88vh; }
+  .modal-body, .modal-head { padding: 15px 16px; }
+  .toast-wrap { top: 74px; width: 92vw; }
+  .toast { width: 100%; justify-content: center; }
+}
+
+/* 超小屏（≤380px）*/
+@media (max-width: 380px) {
+  .stat-grid { grid-template-columns: 1fr; }
+  .hero-meta { gap: 10px; }
+  .pagination { gap: 5px; }
+}
+
+/* 打印样式：隐藏装饰性元素，保留正文 */
+@media print {
+  .nav, .toolbar, .bg-stage, #bgCanvas, .flow-lines, .light-band, .scan-band,
+  .page-loader, .top-progress, .detail-side, .action-bar, .site-footer,
+  .comment-section, #fxCanvas { display: none !important; }
+  body { background: #fff; color: #111; }
+  .reader { box-shadow: none; border: none; background: #fff; }
+}
