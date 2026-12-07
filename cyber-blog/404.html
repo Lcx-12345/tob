@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     404.html —— 科幻风错误兜底页
+     功能：飞船失联主题 404、动态星空、返回首页引导、
+          智能推荐热门文章、倒计时自动跳转首页
+     ============================================================ -->
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>404 · 信号丢失 | NEBULA·星核</title>
+
+  <script>
+    (function () {
+      try {
+        var t = JSON.parse(localStorage.getItem('cb_theme') || 'null')
+          || (JSON.parse(localStorage.getItem('cb_settings') || '{}').theme) || 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
+    })();
+  </script>
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%2300e5ff'/%3E%3Cstop offset='1' stop-color='%23b44dff'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='26' fill='url(%23g)'/%3E%3Cellipse cx='50' cy='50' rx='46' ry='14' fill='none' stroke='%2300e5ff' stroke-width='5' transform='rotate(-24 50 50)'/%3E%3C/svg%3E">
+
+  <script src="js/vendor/tailwindcss.js"></script>
+  <script>
+    tailwind.config = { darkMode: ['class'], theme: { extend: { colors: { cbx: 'var(--accent)', cbbg: 'var(--bg-base)', cbcard: 'var(--bg-card)' } } } };
+  </script>
+
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/effects.css">
+
+  <style>
+    /* 404 专属：故障抖动艺术字 */
+    .lost-title {
+      font-size: clamp(5rem, 18vw, 11rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 8px;
+      background: var(--grad-main);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      position: relative;
+      animation: lostShake 3.2s ease-in-out infinite;
+    }
+    @keyframes lostShake {
+      0%, 88%, 100% { transform: none; filter: none; }
+      90% { transform: translate(-4px, 2px) skewX(-3deg); filter: hue-rotate(40deg); }
+      92% { transform: translate(3px, -2px) skewX(2deg); }
+      94% { transform: none; }
+    }
+    /* 漂浮的宇航员 */
+    .astro {
+      font-size: 4rem;
+      display: inline-block;
+      animation: astroFloat 5s ease-in-out infinite;
+      filter: drop-shadow(0 0 22px var(--border-glow));
+    }
+    @keyframes astroFloat {
+      0%, 100% { transform: translateY(0) rotate(-8deg); }
+      50% { transform: translateY(-20px) rotate(8deg); }
+    }
+    /* 雷达扫描圈 */
+    .radar {
+      width: 190px; height: 190px;
+      border-radius: 50%;
+      border: 1px solid var(--border-1);
+      position: relative;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+    .radar::before {
+      content: '';
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: var(--accent);
+      animation: spin 1.6s linear infinite;
+      filter: drop-shadow(0 0 6px var(--accent));
+    }
+    .radar::after {
+      content: '';
+      position: absolute; inset: 22%;
+      border-radius: 50%;
+      border: 1px dashed var(--border-1);
+      animation: spin 4s linear infinite reverse;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="cb-page">
+    <main class="cb-page-main cb-container flex items-center justify-center">
+      <div class="w-full max-w-3xl">
+        <!-- 失联主视觉 -->
+        <section class="cb-card cb-reveal p-10 text-center relative overflow-hidden">
+          <div class="cb-banner-grid"></div>
+          <div class="astro mb-2">👨‍🚀</div>
+          <h1 class="lost-title mb-3">404</h1>
+          <h2 class="text-xl font-extrabold mb-2 cb-glow-text">⚠️ 飞船信号丢失 · 目标页面未在星图上</h2>
+          <p class="text-sm leading-relaxed mb-6" style="color:var(--text-2)">
+            你访问的坐标不存在、已被移动，或从未在宇宙中出现过。<br>
+            别担心——导航系统已经锁定回家路线。
+          </p>
+
+          <!-- 雷达扫描动画 -->
+          <div class="radar mb-6">
+            <span style="position:absolute;top:30%;left:62%;width:8px;height:8px;border-radius:50%;background:var(--accent-ok);box-shadow:0 0 10px var(--accent-ok);animation:breath 1.4s infinite"></span>
+            <span style="position:absolute;top:62%;left:28%;width:6px;height:6px;border-radius:50%;background:var(--accent-4);box-shadow:0 0 8px var(--accent-4);animation:breath 2s infinite .4s"></span>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-3 mb-4">
+            <a href="index.html" class="cb-btn" data-sound>🏠 返回首页基地</a>
+            <a href="archive.html" class="cb-btn cb-btn-ghost" style="color:var(--text-2)" data-sound>📅 查看时空归档</a>
+            <button class="cb-btn cb-btn-ghost" id="cb-404-back" style="color:var(--text-2)" data-sound>⬅️ 回到上一页</button>
+          </div>
+          <p class="text-xs" style="color:var(--text-3)">
+            <span id="cb-countdown" style="color:var(--accent);font-family:monospace;font-weight:700">15</span>
+            秒后将自动导航回首页
+          </p>
+        </section>
+
+        <!-- 热门推荐：迷路时也许想看点好内容 -->
+        <section class="cb-reveal mt-6">
+          <h3 class="font-bold mb-3 flex items-center gap-2">🌟 也许你在找这些热门信标</h3>
+          <div id="cb-404-hot" class="grid gap-4 sm:grid-cols-3 grid-cols-1"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/pages/404.js"></script>
+</body>
+</html>

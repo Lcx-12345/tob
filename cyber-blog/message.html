@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     message.html —— 公共留言板
+     功能：全站访客自由留言、点赞留言、删除本人留言、
+          防刷屏冷却、字数校验、留言墙展示
+     ============================================================ -->
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>访客留言 | NEBULA·星核</title>
+
+  <script>
+    (function () {
+      try {
+        var t = JSON.parse(localStorage.getItem('cb_theme') || 'null')
+          || (JSON.parse(localStorage.getItem('cb_settings') || '{}').theme) || 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
+    })();
+  </script>
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%2300e5ff'/%3E%3Cstop offset='1' stop-color='%23b44dff'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='26' fill='url(%23g)'/%3E%3Cellipse cx='50' cy='50' rx='46' ry='14' fill='none' stroke='%2300e5ff' stroke-width='5' transform='rotate(-24 50 50)'/%3E%3C/svg%3E">
+
+  <script src="js/vendor/tailwindcss.js"></script>
+  <script>
+    tailwind.config = { darkMode: ['class'], theme: { extend: { colors: { cbx: 'var(--accent)', cbbg: 'var(--bg-base)', cbcard: 'var(--bg-card)' } } } };
+  </script>
+
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/effects.css">
+</head>
+
+<body>
+  <div class="cb-page">
+    <main class="cb-page-main cb-container">
+      <div class="grid gap-6 lg:grid-cols-[1fr_300px] items-start">
+
+        <!-- 留言主列 -->
+        <div class="min-w-0">
+          <!-- 留言发射台 -->
+          <section class="cb-card cb-reveal p-6 mb-6" style="background:linear-gradient(135deg,var(--bg-base-2),var(--bg-card))">
+            <h1 class="text-xl font-extrabold mb-1">💬 星际广播站</h1>
+            <p class="text-xs mb-5" style="color:var(--text-3)">向全宇宙发送一条留言 · 数据保存在你的浏览器本地，刷新/关机不丢失</p>
+            <div class="grid gap-3 sm:grid-cols-[200px_1fr] mb-3">
+              <input class="cb-input" id="cb-msg-name" maxlength="16" placeholder="昵称（2~16 字符）" autocomplete="off">
+              <div class="relative">
+                <textarea class="cb-input" id="cb-msg-text" maxlength="300" placeholder="写点什么吧…（2~300 字，禁止空白灌水）"></textarea>
+                <span id="cb-msg-count" class="absolute bottom-2 right-3 text-xs" style="color:var(--text-3)">0/300</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <button class="cb-btn" id="cb-msg-submit" data-sound="submit">📡 发送广播</button>
+              <span class="text-xs" id="cb-msg-hint" style="color:var(--text-3)">每 30 秒可发送一条，防恶意刷屏</span>
+            </div>
+          </section>
+
+          <!-- 留言墙 -->
+          <h2 class="font-bold mb-4 flex items-center gap-2">🌠 公开留言墙
+            <span class="text-sm font-normal" id="cb-msg-total" style="color:var(--text-3)"></span>
+          </h2>
+          <div id="cb-msg-list" class="grid gap-4 sm:grid-cols-2 grid-cols-1"></div>
+
+          <!-- 空状态 -->
+          <div id="cb-msg-empty" class="cb-card" style="display:none">
+            <div class="cb-empty">
+              <div class="cb-empty-icon">🛸</div>
+              <div class="cb-empty-title">广播频段还是静默的</div>
+              <p style="font-size:.85rem">成为第一位向星核发信的旅行者吧～</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 侧栏 -->
+        <aside class="grid gap-5 content-start">
+          <div class="cb-card cb-reveal p-5 text-center">
+            <h3 class="font-bold mb-4 text-sm">📨 广播统计</h3>
+            <div class="cb-stat-num" style="font-size:2.4rem" id="cb-msg-stat-count">0</div>
+            <p class="cb-stat-label">条留言已入库</p>
+            <div class="cb-stat-num mt-4" style="font-size:2.4rem" id="cb-msg-stat-people">0</div>
+            <p class="cb-stat-label">位旅行者参与</p>
+          </div>
+          <div class="cb-card cb-reveal p-5">
+            <h3 class="font-bold mb-3 text-sm">📜 星际公约</h3>
+            <ul class="text-xs leading-relaxed flex flex-col gap-2" style="color:var(--text-3)">
+              <li>1️⃣ 禁止发布违法违规内容；</li>
+              <li>2️⃣ 请勿灌水刷屏，30 秒冷却保护频道；</li>
+              <li>3️⃣ 尊重每一位旅行者的观点；</li>
+              <li>4️⃣ 你可以删除本人发布的留言。</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/pages/message.js"></script>
+</body>
+</html>

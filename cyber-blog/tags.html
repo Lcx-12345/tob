@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     tags.html —— 标签汇总页
+     功能：全站标签热度云、单标签/多标签叠加筛选、
+          批量归类查看、对应系列文章聚合展示
+     URL：tags.html?tag=标签名（可带初始标签）
+     ============================================================ -->
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>标签分类 | NEBULA·星核</title>
+
+  <script>
+    (function () {
+      try {
+        var t = JSON.parse(localStorage.getItem('cb_theme') || 'null')
+          || (JSON.parse(localStorage.getItem('cb_settings') || '{}').theme) || 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
+    })();
+  </script>
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%2300e5ff'/%3E%3Cstop offset='1' stop-color='%23b44dff'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='26' fill='url(%23g)'/%3E%3Cellipse cx='50' cy='50' rx='46' ry='14' fill='none' stroke='%2300e5ff' stroke-width='5' transform='rotate(-24 50 50)'/%3E%3C/svg%3E">
+
+  <script src="js/vendor/tailwindcss.js"></script>
+  <script>
+    tailwind.config = { darkMode: ['class'], theme: { extend: { colors: { cbx: 'var(--accent)', cbbg: 'var(--bg-base)', cbcard: 'var(--bg-card)' } } } };
+  </script>
+
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/effects.css">
+</head>
+
+<body>
+  <div class="cb-page">
+    <main class="cb-page-main cb-container">
+      <!-- 页头 -->
+      <section class="cb-card cb-reveal p-7 mb-6 text-center cb-banner" style="min-height:0;padding:36px 20px">
+        <div class="cb-banner-grid"></div>
+        <h1 class="cb-banner-title mb-2" style="font-size:clamp(1.5rem,3.5vw,2.4rem)">🏷️ 标签星际图</h1>
+        <p class="text-sm" style="color:var(--text-2)">字号越大 = 关联文章越多 · 支持多标签叠加筛选与批量归类查看</p>
+      </section>
+
+      <!-- 标签热度云 -->
+      <section class="cb-card cb-reveal p-6 mb-6">
+        <div class="flex flex-wrap items-center gap-2 mb-4">
+          <h2 class="font-bold">🔥 全站标签云</h2>
+          <span class="text-xs" id="cb-tag-total" style="color:var(--text-3)"></span>
+          <button class="cb-btn cb-btn-ghost cb-btn-sm ml-auto" id="cb-tag-clear" style="color:var(--text-2)" data-sound>🧹 清空已选</button>
+        </div>
+        <div id="cb-tag-cloud" class="flex flex-wrap gap-3 items-center"></div>
+        <p class="text-xs mt-4" id="cb-tag-hint" style="color:var(--text-3)">💡 单击标签加入筛选，再次点击移除；多个标签将取交集归类展示</p>
+      </section>
+
+      <!-- 筛选结果：系列文章聚合 -->
+      <section class="cb-reveal">
+        <h2 class="font-bold mb-4 flex items-center gap-2">
+          📚 系列文章
+          <span class="text-sm font-normal" id="cb-result-title" style="color:var(--text-3)"></span>
+        </h2>
+        <div id="cb-tag-articles" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 grid-cols-1"></div>
+        <!-- 空状态 -->
+        <div id="cb-tag-empty" class="cb-card" style="display:none">
+          <div class="cb-empty">
+            <div class="cb-empty-icon">🛰️</div>
+            <div class="cb-empty-title">未找到匹配的标签组合</div>
+            <p style="font-size:.85rem">尝试减少筛选标签数量，或清空条件重新探索</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/pages/tags.js"></script>
+</body>
+</html>

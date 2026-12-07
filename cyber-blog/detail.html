@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     detail.html —— 文章详情页
+     功能：沉浸式正文渲染（代码高亮/一键复制）、阅读进度、
+          悬浮目录、阅读设置面板、点赞收藏分享、上下篇联动、
+          关联推荐、全功能评论系统、图片全屏预览、阅读时长统计
+     URL：detail.html?id=文章ID
+     ============================================================ -->
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>文章详情 | NEBULA·星核</title>
+
+  <!-- 提前恢复主题，避免闪白 -->
+  <script>
+    (function () {
+      try {
+        var t = JSON.parse(localStorage.getItem('cb_theme') || 'null')
+          || (JSON.parse(localStorage.getItem('cb_settings') || '{}').theme) || 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
+    })();
+  </script>
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%2300e5ff'/%3E%3Cstop offset='1' stop-color='%23b44dff'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='26' fill='url(%23g)'/%3E%3Cellipse cx='50' cy='50' rx='46' ry='14' fill='none' stroke='%2300e5ff' stroke-width='5' transform='rotate(-24 50 50)'/%3E%3C/svg%3E">
+
+  <script src="js/vendor/tailwindcss.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: ['class'],
+      theme: { extend: { colors: { cbx: 'var(--accent)', cbbg: 'var(--bg-base)', cbcard: 'var(--bg-card)' } } }
+    };
+  </script>
+
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/effects.css">
+</head>
+
+<body>
+  <!-- 阅读进度百分比环（宽屏侧边显示） -->
+  <div class="cb-read-ring">
+    <svg viewBox="0 0 52 52">
+      <circle class="track" cx="26" cy="26" r="22" fill="none" stroke-width="3.5"></circle>
+      <circle class="bar" id="cb-ring-bar" cx="26" cy="26" r="22" fill="none" stroke-width="3.5"
+              stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="138.2"></circle>
+    </svg>
+    <span class="pct" id="cb-ring-pct">0%</span>
+  </div>
+
+  <div class="cb-page">
+    <main class="cb-page-main cb-container">
+      <div class="grid gap-6 xl:grid-cols-[1fr_230px] items-start">
+
+        <!-- ============ 主内容列 ============ -->
+        <div class="min-w-0">
+          <!-- 面包屑导航 -->
+          <nav class="cb-reveal text-sm mb-4 flex items-center gap-2 flex-wrap" style="color:var(--text-3)">
+            <a href="index.html" class="hover:text-[var(--accent)]" data-sound>🏠 首页</a><span>/</span>
+            <a href="index.html#articles" class="hover:text-[var(--accent)]" data-sound>全部文章</a><span>/</span>
+            <span id="cb-breadcrumb" style="color:var(--accent)">加载中…</span>
+          </nav>
+
+          <!-- 文章主体卡片 -->
+          <article class="cb-card cb-reveal p-6 sm:p-9">
+            <!-- 头部信息区 -->
+            <header class="border-b pb-6 mb-6" style="border-color:var(--border-1)">
+              <h1 id="cb-art-title" class="text-2xl sm:text-3xl font-extrabold leading-snug mb-4 cb-glow-text">加载中…</h1>
+              <div id="cb-art-meta" class="flex flex-wrap gap-x-5 gap-y-2 text-xs" style="color:var(--text-3)"></div>
+
+              <!-- 互动操作区：点赞 / 收藏 / 复制链接 / 分享 -->
+              <div class="flex flex-wrap gap-3 mt-5">
+                <button class="cb-btn" id="cb-like-btn" data-sound="like">🤍 点赞 <b id="cb-like-num">0</b></button>
+                <button class="cb-btn cb-btn-ghost" id="cb-fav-btn" style="color:var(--text-2)" data-sound>☆ 收藏 <b id="cb-fav-num">0</b></button>
+                <button class="cb-btn cb-btn-ghost" id="cb-share-btn" style="color:var(--text-2)" data-sound>🔗 复制链接</button>
+                <button class="cb-btn cb-btn-ghost" id="cb-cite-btn" style="color:var(--text-2)" data-sound>📋 复制本文标题</button>
+              </div>
+            </header>
+
+            <!-- 正文渲染区 -->
+            <div id="cb-art-content" class="cb-article"></div>
+
+            <!-- 版权声明 -->
+            <div class="mt-8 p-4 rounded-xl text-xs leading-relaxed" style="background:color-mix(in srgb,var(--accent) 7%,transparent);color:var(--text-3)">
+              📌 本文由 <b style="color:var(--text-2)">星核船长</b> 原创发布于 NEBULA·星核博客，
+              采用 <b style="color:var(--accent)">CC BY-NC-SA 4.0</b> 协议授权，转载请附原文链接。
+            </div>
+          </article>
+
+          <!-- 上一篇 / 下一篇 -->
+          <div class="grid gap-4 sm:grid-cols-2 my-5" id="cb-prev-next"></div>
+
+          <!-- 关联推荐 -->
+          <section class="cb-card cb-reveal p-6">
+            <h3 class="font-bold mb-4 flex items-center gap-2">🛰️ 主题相近的星际信标（关联推荐）</h3>
+            <div id="cb-related" class="grid gap-3 sm:grid-cols-3 grid-cols-1"></div>
+          </section>
+
+          <!-- ============ 评论区 ============ -->
+          <section class="cb-card cb-reveal p-6 mt-5" id="cb-comment-zone">
+            <h3 class="font-bold mb-1 flex items-center gap-2">💬 星际留言区
+              <span class="text-xs font-normal" id="cb-comment-total" style="color:var(--text-3)"></span>
+            </h3>
+            <p class="text-xs mb-4" style="color:var(--text-3)">文明交流，请遵守星际公约；评论仅保存在你的浏览器本地。</p>
+
+            <!-- 评论发布表单 -->
+            <div class="grid gap-3 sm:grid-cols-[200px_1fr] mb-2">
+              <input class="cb-input" id="cb-comment-name" maxlength="16" placeholder="你的昵称（2~16 字符）" autocomplete="off">
+              <div class="relative">
+                <textarea class="cb-input" id="cb-comment-text" placeholder="写下你的评论…（2~500 字）"></textarea>
+                <span id="cb-comment-count" class="absolute bottom-2 right-3 text-xs" style="color:var(--text-3)">0/500</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 mb-5">
+              <button class="cb-btn cb-btn-sm" id="cb-comment-submit" data-sound="submit">🚀 发射评论</button>
+              <span class="text-xs" id="cb-comment-hint" style="color:var(--text-3)">同一评论发送间隔 30 秒，防止刷屏</span>
+            </div>
+
+            <!-- 评论列表（滚动分批加载） -->
+            <div id="cb-comment-list"></div>
+            <button class="cb-btn cb-btn-ghost cb-btn-sm mx-auto mt-3" id="cb-comment-more"
+                    style="display:none;color:var(--text-2)" data-sound>📡 加载更多评论</button>
+            <!-- 空评论提示 -->
+            <div id="cb-comment-empty" class="cb-empty" style="padding:34px 10px">
+              <div class="cb-empty-icon" style="width:64px;height:64px;font-size:1.6rem">👽</div>
+              <div class="cb-empty-title" style="font-size:.95rem">还没有人留言</div>
+              <p style="font-size:.8rem">抢下沙发，成为第一位登陆者吧～</p>
+            </div>
+          </section>
+        </div>
+
+        <!-- ============ 右侧目录/操作列 ============ -->
+        <aside class="xl:sticky xl:top-[84px] hidden xl:block">
+          <!-- 阅读设置面板 -->
+          <div class="cb-card cb-reveal p-5 mb-5">
+            <h3 class="font-bold mb-3 text-sm">🎛️ 阅读设置</h3>
+            <div class="cb-setting-row" style="padding:8px 0">
+              <span class="text-xs">字号</span>
+              <input type="range" class="cb-range" id="rd-font" min="85" max="130" step="5">
+            </div>
+            <div class="cb-setting-row" style="padding:8px 0">
+              <span class="text-xs">行间距</span>
+              <input type="range" class="cb-range" id="rd-line" min="150" max="240" step="10">
+            </div>
+            <div class="cb-setting-row" style="padding:8px 0">
+              <span class="text-xs">字间距</span>
+              <input type="range" class="cb-range" id="rd-space" min="0" max="10" step="1">
+            </div>
+            <div class="cb-setting-row" style="padding:8px 0">
+              <span class="text-xs">页面亮度</span>
+              <input type="range" class="cb-range" id="rd-light" min="60" max="110" step="5">
+            </div>
+            <button class="cb-btn cb-btn-ghost cb-btn-sm w-full mt-2" id="rd-reset" style="color:var(--text-2)" data-sound>恢复默认设置</button>
+          </div>
+
+          <!-- 悬浮目录导航 -->
+          <div class="cb-card cb-reveal p-5">
+            <h3 class="font-bold mb-3 text-sm">📑 目录导航</h3>
+            <nav class="cb-toc" id="cb-toc"></nav>
+          </div>
+        </aside>
+      </div>
+
+      <!-- 移动端：阅读设置入口（窄屏隐藏侧栏后提供快捷方式） -->
+      <button class="cb-fab-btn xl:hidden" id="cb-reading-mobile"
+              style="position:fixed;left:18px;bottom:150px;z-index:945" data-sound title="阅读设置">🎛️</button>
+    </main>
+  </div>
+
+  <!-- ============ 全站脚本 ============ -->
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/pages/detail.js"></script>
+</body>
+</html>

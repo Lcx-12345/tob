@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     index.html —— 首页
+     聚合：科幻 Banner、数据统计、榜单排序、标签筛选、
+          分页文章流、个人信息侧栏、在线访客、热门足迹、公告
+     ============================================================ -->
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>NEBULA·星核 | 赛博科幻风个人博客 - 首页</title>
+  <meta name="description" content="运行在浏览器里的未来星际科技风个人博客：前端开发 / 人工智能 / 星际科幻 / 设计美学。">
+
+  <!-- 提前恢复主题偏好，避免首屏闪白（读取 LocalStorage） -->
+  <script>
+    (function () {
+      try {
+        var t = JSON.parse(localStorage.getItem('cb_theme') || 'null')
+          || (JSON.parse(localStorage.getItem('cb_settings') || '{}').theme)
+          || 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
+    })();
+  </script>
+
+  <!-- 网站图标：内联 SVG 星核 -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%2300e5ff'/%3E%3Cstop offset='1' stop-color='%23b44dff'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='26' fill='url(%23g)'/%3E%3Cellipse cx='50' cy='50' rx='46' ry='14' fill='none' stroke='%2300e5ff' stroke-width='5' transform='rotate(-24 50 50)'/%3E%3C/svg%3E">
+
+  <!-- Tailwind CSS v3（本地化 Play 运行时，支持离线） -->
+  <script src="js/vendor/tailwindcss.js"></script>
+  <script>
+    /* Tailwind 运行时配置：桥接 CSS 主题变量，便于页面中使用工具类 */
+    tailwind.config = {
+      darkMode: ['class'],
+      theme: {
+        extend: {
+          colors: {
+            cbx: 'var(--accent)',        // 主题强调色
+            cbbg: 'var(--bg-base)',      // 页面底色
+            cbcard: 'var(--bg-card)'     // 卡片底色
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- 全站样式 -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/effects.css">
+</head>
+
+<body>
+  <div class="cb-page">
+    <main class="cb-page-main cb-container">
+
+      <!-- ============ 头部横幅 Banner ============ -->
+      <section class="cb-banner cb-reveal mb-8" style="padding:52px 34px" data-parallax-deco>
+        <div class="cb-banner-grid"></div>
+        <!-- 动态浮动装饰元素（视差 + 漂浮动画） -->
+        <div class="cb-banner-float" data-parallax="0.08" style="top:12%;right:8%;width:120px;height:78px;display:flex;align-items:center;justify-content:center;font-size:2rem">&lt;/&gt;</div>
+        <div class="cb-banner-float" data-parallax="-0.05" style="bottom:16%;right:20%;width:96px;height:64px;display:flex;align-items:center;justify-content:center;font-size:1.5rem">{ }</div>
+        <div class="cb-banner-float" data-parallax="0.12" style="top:24%;right:26%;width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem">⚛</div>
+        <div class="cb-banner-float" data-parallax="-0.1" style="bottom:24%;right:6%;width:150px;height:10px;border-radius:8px"></div>
+
+        <div class="relative z-10 max-w-2xl">
+          <p class="cb-banner-slogan mb-3 tracking-widest">NEBULA CORE · PERSONAL SPACE STATION</p>
+          <h1 class="cb-banner-title mb-4">探索代码与星辰的<br>交汇点</h1>
+          <!-- 打字机逐字展示站点简介 -->
+          <p class="text-lg mb-2" style="color:var(--text-2)">
+            <span id="cb-type-target"></span>
+          </p>
+          <p class="text-sm mb-7" style="color:var(--text-3)">✦ 个性签名：仰望星空，脚踏实地，用技术建造属于自己的宇宙。</p>
+          <div class="flex flex-wrap gap-3">
+            <a href="#articles" class="cb-btn" data-sound>🚀 开始阅读</a>
+            <a href="about.html" class="cb-btn cb-btn-ghost" style="color:var(--text-2)" data-sound>🛸 了解本站</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 全站数据统计条 ============ -->
+      <section id="cb-stats-strip" class="cb-card cb-reveal mb-8 px-2 py-4"
+               style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+        <!-- data-stat 由 stats.js 填充数字 -->
+        <div class="cb-stat-card"><div class="cb-stat-num" data-stat="run-days">0</div><div class="cb-stat-label">🛰️ 建站运行天数</div></div>
+        <div class="cb-stat-card"><div class="cb-stat-num" data-stat="total-visits">0</div><div class="cb-stat-label">👣 累计访问人次</div></div>
+        <div class="cb-stat-card"><div class="cb-stat-num" data-stat="today-visits">0</div><div class="cb-stat-label">📆 今日到站访客</div></div>
+        <div class="cb-stat-card"><div class="cb-stat-num" data-stat="article-count">0</div><div class="cb-stat-label">📚 文章总数量</div></div>
+        <div class="cb-stat-card"><div class="cb-stat-num" data-stat="comment-count">0</div><div class="cb-stat-label">💬 累计评论条数</div></div>
+        <div class="cb-stat-card"><div class="cb-stat-num" data-stat="like-count">0</div><div class="cb-stat-label">❤️ 全站总点赞</div></div>
+        <div class="cb-stat-card"><div class="cb-stat-num" data-stat="fav-count">0</div><div class="cb-stat-label">⭐ 收藏总数</div></div>
+        <div class="cb-stat-card"><div class="cb-stat-num" data-stat="read-count">0</div><div class="cb-stat-label">👁 累计阅读量</div></div>
+      </section>
+
+      <!-- ============ 主体三栏：标签云 / 文章流 / 信息侧栏 ============ -->
+      <div id="articles" class="grid gap-6 xl:grid-cols-[210px_1fr_300px] lg:grid-cols-[1fr_300px] grid-cols-1 items-start">
+
+        <!-- 左栏：立体标签云 + 分类导航 -->
+        <aside class="cb-card cb-reveal p-5 xl:sticky xl:top-[84px]">
+          <h3 class="font-bold mb-3 flex items-center gap-2">🏷️ 标签云
+            <span class="text-xs font-normal" style="color:var(--text-3)">按热度分级</span>
+          </h3>
+          <!-- 标签云容器：字号/饱和度随文章数自动分级 -->
+          <div id="cb-tag-cloud" class="flex flex-wrap gap-2 mb-5"></div>
+          <h3 class="font-bold mb-3">📁 文章分类</h3>
+          <div id="cb-category-list" class="flex flex-col gap-1 mb-5"></div>
+          <button class="cb-btn cb-btn-ghost cb-btn-sm w-full" id="cb-clear-filter" data-sound>🧹 清空筛选条件</button>
+        </aside>
+
+        <!-- 中栏：榜单切换 + 文章列表 + 分页 -->
+        <section class="min-w-0">
+          <!-- 排序榜单切换栏 -->
+          <div class="cb-card cb-reveal p-3 mb-5 flex flex-wrap items-center gap-2">
+            <span class="text-sm px-2" style="color:var(--text-3)">📊 榜单排序</span>
+            <button class="cb-btn cb-btn-sm sort-btn active" data-sort="hot" data-sound>🔥 点赞热度</button>
+            <button class="cb-btn cb-btn-sm cb-btn-ghost sort-btn" data-sort="views" data-sound>👁 阅读次数</button>
+            <button class="cb-btn cb-btn-sm cb-btn-ghost sort-btn" data-sort="time" data-sound>🕒 发布时间</button>
+            <span id="cb-filter-status" class="text-xs ml-auto pr-2" style="color:var(--text-3)"></span>
+          </div>
+
+          <!-- 置顶 + 列表 由 index.js 渲染 -->
+          <div id="cb-post-list" class="grid gap-5 sm:grid-cols-2 grid-cols-1"></div>
+
+          <!-- 无文章/无结果空状态 -->
+          <div id="cb-post-empty" class="cb-card" style="display:none">
+            <div class="cb-empty">
+              <div class="cb-empty-icon">🛰️</div>
+              <div class="cb-empty-title">这片星域暂时没有文章</div>
+              <p style="font-size:.85rem">试试更换标签组合，或点击「清空筛选条件」重新起航</p>
+            </div>
+          </div>
+
+          <!-- 分页控件 -->
+          <div id="cb-pagination" class="cb-pagination"></div>
+        </section>
+
+        <!-- 右栏：个人信息 + 在线访客 + 热门足迹 + 公告 -->
+        <aside class="grid gap-6 content-start">
+          <!-- 个人信息卡片 -->
+          <div class="cb-card cb-reveal p-6 text-center">
+            <div class="cb-avatar-wrap mb-3">
+              <span class="cb-avatar-ring"></span><span class="cb-avatar-ring reverse"></span>
+              <img class="cb-avatar" alt="站长头像"
+                   src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300e5ff'/%3E%3Cstop offset='1' stop-color='%23b44dff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='60' fill='%23071126'/%3E%3Ccircle cx='60' cy='46' r='20' fill='url(%23a)'/%3E%3Cpath d='M22 104c6-22 20-32 38-32s32 10 38 32' fill='url(%23a)' opacity='.85'/%3E%3C/svg%3E">
+            </div>
+            <div class="font-bold text-lg" style="color:var(--text-1)" id="cb-side-name">星核船长</div>
+            <p class="text-xs mt-1 mb-4" style="color:var(--text-3)">全栈工程师 / 星际旅行爱好者</p>
+            <p class="text-xs leading-relaxed mb-4" style="color:var(--text-2)">在比特与光子之间，记录每一次思想的跃迁。相信技术的浪漫，也相信浪漫的技术。</p>
+            <!-- 技能技术栈 -->
+            <div class="text-left" id="cb-skill-list">
+              <div class="cb-skill"><div class="cb-skill-name"><span>JavaScript / TS</span><span>92%</span></div><div class="cb-skill-track"><div class="cb-skill-fill" data-level="92"></div></div></div>
+              <div class="cb-skill"><div class="cb-skill-name"><span>CSS / 动效</span><span>88%</span></div><div class="cb-skill-track"><div class="cb-skill-fill" data-level="88"></div></div></div>
+              <div class="cb-skill"><div class="cb-skill-name"><span>Node / Rust</span><span>76%</span></div><div class="cb-skill-track"><div class="cb-skill-fill" data-level="76"></div></div></div>
+              <div class="cb-skill"><div class="cb-skill-name"><span>AI 应用</span><span>70%</span></div><div class="cb-skill-track"><div class="cb-skill-fill" data-level="70"></div></div></div>
+            </div>
+            <!-- 社交跳转 -->
+            <div class="flex justify-center gap-2 mt-4" id="cb-social-row"></div>
+          </div>
+
+          <!-- 实时在线访客面板 -->
+          <div class="cb-card cb-reveal p-5">
+            <h3 class="font-bold mb-3 flex items-center gap-2">📡 实时在线</h3>
+            <div class="flex items-center justify-center gap-3 py-2">
+              <span style="width:10px;height:10px;border-radius:50%;background:var(--accent-ok);box-shadow:0 0 10px var(--accent-ok);animation:breath 1.6s infinite"></span>
+              <span class="text-3xl font-extrabold" style="font-family:monospace;color:var(--accent)" id="cb-online-num">0</span>
+              <span class="text-sm" style="color:var(--text-3)">位访客在线中</span>
+            </div>
+            <p class="text-xs text-center mt-1" style="color:var(--text-3)">数据每 30 秒自动刷新</p>
+          </div>
+
+          <!-- 近期热门浏览记录 -->
+          <div class="cb-card cb-reveal p-5">
+            <h3 class="font-bold mb-3 flex items-center gap-2">🔥 近期热门足迹</h3>
+            <div id="cb-hot-list" class="flex flex-col gap-1"></div>
+          </div>
+
+          <!-- 公告滚动跑马灯 -->
+          <div class="cb-card cb-reveal p-4">
+            <h3 class="font-bold mb-2 text-sm">📢 站点公告</h3>
+            <div class="cb-marquee text-xs" style="color:var(--text-2)">
+              <div class="cb-marquee-track" id="cb-notice-track"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- ============ 全站脚本（依赖顺序加载） ============ -->
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/pages/index.js"></script>
+</body>
+</html>
