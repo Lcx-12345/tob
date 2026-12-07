@@ -233,6 +233,9 @@
 }
 .ac-stat { display: inline-flex; align-items: center; gap: 5px; }
 .ac-stat:hover { color: var(--accent); }
+/* 已点赞 / 已收藏状态高亮 */
+.ac-stat.liked { color: var(--c-neon); }
+.ac-stat.liked svg { fill: currentColor; }
 .ac-author { display: inline-flex; align-items: center; gap: 7px; }
 .ac-avatar {
   width: 22px; height: 22px;
@@ -722,16 +725,21 @@
 }
 .quick-act:hover { color: var(--accent); border-color: var(--border-strong); transform: translateX(4px); }
 
-/* 阅读进度（顶部）*/
+/* 阅读进度（顶部）：外层为轨道，内层为渐变填充条 */
 .read-progress {
   position: fixed;
   top: 0; left: 0;
   height: 3px;
+  width: 100%;
   z-index: calc(var(--z-nav) + 5);
+  background: rgba(111, 227, 255, .12);
+}
+.read-progress-fill {
+  height: 100%;
+  width: 0;
   background: var(--grad-main);
   background-size: 300% 100%;
   box-shadow: 0 0 12px rgba(111, 227, 255, .9);
-  width: 0;
   transition: width .12s linear;
 }
 .read-percent {

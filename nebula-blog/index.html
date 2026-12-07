@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="NEBULA · 星云志 — 一个关于人工智能、深空探索、赛博工程与未来设计的赛博科幻风个人博客，纯前端离线实现。">
+  <meta name="keywords" content="赛博朋克,科幻博客,前端开发,AI,深空探索,个人博客,星云志">
+  <meta name="author" content="彩霞">
+  <title>NEBULA · 星云志 — 赛博科幻个人博客</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <!-- 样式层：Tailwind 原子类 + 主题令牌 + 特效层 + 页面层 + 响应式 -->
+  <link rel="stylesheet" href="css/tailwind.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/effects.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="wp-nebula">
+  <!-- ===================== 背景特效舞台 ===================== -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-wall"></div>
+    <div class="bg-nebula"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-scan"></div>
+    <div class="bg-vignette"></div>
+  </div>
+  <!-- 背景粒子点阵画布 -->
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <!-- 无限流光线条 -->
+  <div class="flow-lines" aria-hidden="true">
+    <div class="flow-line" style="top:18%;--flow-angle:12deg;animation-duration:14s"></div>
+    <div class="flow-line" style="top:44%;--flow-angle:-9deg;animation-duration:19s;animation-delay:-4s"></div>
+    <div class="flow-line" style="top:72%;--flow-angle:16deg;animation-duration:23s;animation-delay:-9s"></div>
+    <div class="flow-line" style="top:88%;--flow-angle:-14deg;animation-duration:17s;animation-delay:-6s"></div>
+  </div>
+  <!-- 全屏流动光带 -->
+  <div class="light-band" aria-hidden="true"></div>
+  <div class="scan-band" aria-hidden="true"></div>
+  <!-- 前景烟花画布 -->
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <!-- ===================== 顶部加载进度条 ===================== -->
+  <div class="top-progress" id="topProgress"><i></i></div>
+
+  <!-- ===================== 全屏加载动画 ===================== -->
+  <div class="page-loader" id="pageLoader">
+    <div class="loader-core">
+      <div class="loader-ring"><i></i><i></i><i></i><i></i><span class="lr-core"></span></div>
+      <div class="loader-text">INITIALIZING NEBULA CORE</div>
+    </div>
+  </div>
+
+  <!-- ===================== 顶部导航栏（由 core.js 渲染）===================== -->
+  <div id="navMount"></div>
+
+  <!-- ===================== 页面主体 ===================== -->
+  <main style="padding-top:96px;position:relative;z-index:var(--z-content)">
+
+    <!-- ===== Hero 头部横幅 ===== -->
+    <section class="hero">
+      <div class="hero-deco" aria-hidden="true">
+        <span class="deco-orb o1"></span>
+        <span class="deco-orb o2"></span>
+        <span class="deco-orb o3"></span>
+        <span class="deco-ring r1"></span>
+        <span class="deco-ring r2"></span>
+        <span class="deco-ring r3"></span>
+      </div>
+      <div class="container hero-inner">
+        <div class="hero-badge">
+          <span class="pulse-dot"></span>
+          <span>SYSTEM ONLINE · 数据本地持久化已启用</span>
+        </div>
+        <h1 class="hero-title">
+          <span class="line grad-text">NEBULA · 星云志</span>
+        </h1>
+        <p class="hero-sub" id="typeTarget"></p>
+        <p class="hero-sign">在数据洪流中 · 构筑属于自己的星际坐标</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#all">进入文章列表</a>
+          <a class="btn" href="about.html">了解本站</a>
+          <button class="btn" id="heroFxBtn" type="button">特效控制台</button>
+        </div>
+        <div class="hero-meta" id="heroMeta"></div>
+      </div>
+    </section>
+
+    <!-- ===== 全站数据统计 ===== -->
+    <section class="container section">
+      <div class="section-title reveal">全站数据总览<span class="st-sub">REAL-TIME STATISTICS</span></div>
+      <div class="stat-grid" id="statGrid"></div>
+    </section>
+
+    <!-- ===== 三栏主体：标签云 / 文章榜单 / 侧边辅助 ===== -->
+    <section class="container section" id="all">
+      <div class="home-layout">
+
+        <!-- 左侧：立体标签云 -->
+        <aside class="side-sticky">
+          <div class="card" style="padding:18px 16px">
+            <div class="panel-title"><span class="pt-line"></span>标签云<span class="pt-extra">热度分层</span></div>
+            <div class="tag-cloud" id="tagCloud"></div>
+            <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:11.5px;color:var(--text-3);line-height:1.8">
+              点击标签可叠加筛选，再次点击取消。<br>支持多标签同时生效。
+            </div>
+          </div>
+        </aside>
+
+        <!-- 中间：文章榜单 -->
+        <div>
+          <div class="rank-bar reveal">
+            <div class="rank-tabs" id="rankTabs">
+              <button class="rank-tab active" data-sort="hot" type="button">
+                <span class="rt-icon"></span>点赞热度</button>
+              <button class="rank-tab" data-sort="views" type="button">
+                <span class="rt-icon"></span>阅读最多</button>
+              <button class="rank-tab" data-sort="date" type="button">
+                <span class="rt-icon"></span>最新发布</button>
+            </div>
+            <div class="rank-extra">
+              <span id="listCounter">共 0 篇</span>
+            </div>
+          </div>
+
+          <div class="article-list" id="articleList"></div>
+
+          <div class="pagination" id="pagination"></div>
+        </div>
+
+        <!-- 右侧：辅助板块 -->
+        <aside class="side-sticky">
+          <!-- 个人信息卡 -->
+          <div class="card profile-card" id="profileCard"></div>
+
+          <!-- 实时在线访客 -->
+          <div class="card visitors" id="visitorPanel"></div>
+
+          <!-- 近期热门浏览 -->
+          <div class="card" style="padding:16px 14px">
+            <div class="panel-title"><span class="pt-line"></span>近期热门</div>
+            <div class="hot-list" id="hotList"></div>
+          </div>
+
+          <!-- 公告跑马灯 -->
+          <div class="marquee" id="noticeBar"></div>
+        </aside>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== 页脚与悬浮工具栏（由 core.js 渲染）===================== -->
+  <div id="footerMount"></div>
+  <div id="toolbarMount"></div>
+
+  <!-- ===================== 脚本层（顺序不可颠倒）===================== -->
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/pages/home.js"></script>
+  <script>
+    // 英雄区「特效控制台」按钮
+    document.addEventListener('DOMContentLoaded', function () {
+      var b = document.getElementById('heroFxBtn');
+      if (b) b.addEventListener('click', function () { App.core.openFxPanel(); });
+    });
+  </script>
+</body>
+</html>
