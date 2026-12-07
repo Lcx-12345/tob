@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="NEBULA · 星云志 — 目标节点不存在，正在回退至安全路由。">
+  <title>404 · 节点未找到 · NEBULA 星云志</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/tailwind.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/effects.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="wp-nebula">
+  <!-- ===================== 背景特效舞台（404 使用故障红调星云）===================== -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-wall"></div>
+    <div class="bg-nebula"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-scan"></div>
+    <div class="bg-vignette"></div>
+  </div>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <div class="flow-lines" aria-hidden="true">
+    <div class="flow-line" style="top:30%;--flow-angle:-8deg;animation-duration:15s"></div>
+    <div class="flow-line" style="top:70%;--flow-angle:9deg;animation-duration:20s;animation-delay:-4s"></div>
+  </div>
+  <div class="light-band" aria-hidden="true"></div>
+  <div class="scan-band" aria-hidden="true"></div>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <!-- ===================== 加载进度条（404 不需要全屏加载动画，快速可见）===================== -->
+  <div class="top-progress" id="topProgress"><i></i></div>
+
+  <!-- ===================== 导航栏（core.js 渲染）===================== -->
+  <div id="navMount"></div>
+
+  <main style="padding-top:110px;position:relative;z-index:var(--z-content)">
+    <div class="container">
+      <!-- ===== 错误主体 ===== -->
+      <div class="err-page reveal">
+        <div class="err-code grad-text" id="errCode">0</div>
+        <h1 class="err-title">目标节点未找到</h1>
+        <p class="err-desc">
+          你请求的坐标不在本站星图之内 —— 页面可能已被移动、删除，或者从来就不存在。
+          <br>信号已自动回退至安全路由，请从下方入口重新进入。
+        </p>
+
+        <!-- 系统日志（由 notfound.js 渲染，逐行打字式出现）-->
+        <div class="err-log" id="errLog"></div>
+
+        <!-- 引导按钮组 -->
+        <div class="err-actions">
+          <a class="btn btn-primary" href="index.html"><span class="morph"></span>返回首页</a>
+          <button class="btn" id="errBack" type="button">返回上一页</button>
+          <a class="btn" href="archive.html">浏览归档</a>
+        </div>
+      </div>
+
+      <!-- ===== 热门推荐（避免用户走到死路）===== -->
+      <section class="section" style="margin-top:64px">
+        <div class="section-title reveal">也许你在找这些<span class="st-sub">HOT ARTICLES</span></div>
+        <div class="tech-grid" id="errHot" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="footerMount"></div>
+  <div id="toolbarMount"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/pages/notfound.js"></script>
+</body>
+</html>

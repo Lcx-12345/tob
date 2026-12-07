@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="NEBULA · 星云志 — 关于本站：个人履历、建站初衷、开发技术、特色功能与运营说明。">
+  <title>关于本站 · NEBULA 星云志</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/tailwind.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/effects.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="wp-nebula">
+  <!-- ===================== 背景特效舞台 ===================== -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-wall"></div>
+    <div class="bg-nebula"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-scan"></div>
+    <div class="bg-vignette"></div>
+  </div>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <div class="flow-lines" aria-hidden="true">
+    <div class="flow-line" style="top:20%;--flow-angle:11deg;animation-duration:16s"></div>
+    <div class="flow-line" style="top:56%;--flow-angle:-10deg;animation-duration:22s;animation-delay:-7s"></div>
+    <div class="flow-line" style="top:86%;--flow-angle:8deg;animation-duration:19s;animation-delay:-2s"></div>
+  </div>
+  <div class="light-band" aria-hidden="true"></div>
+  <div class="scan-band" aria-hidden="true"></div>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <!-- ===================== 加载进度条与全屏加载动画 ===================== -->
+  <div class="top-progress" id="topProgress"><i></i></div>
+  <div class="page-loader" id="pageLoader">
+    <div class="loader-core">
+      <div class="loader-ring"><i></i><i></i><i></i><i></i><span class="lr-core"></span></div>
+      <div class="loader-text">LOADING PILOT PROFILE</div>
+    </div>
+  </div>
+
+  <!-- ===================== 导航栏（core.js 渲染）===================== -->
+  <div id="navMount"></div>
+
+  <main style="padding-top:96px;position:relative;z-index:var(--z-content)">
+
+    <!-- ===== 关于页 Hero ===== -->
+    <section class="container">
+      <div class="about-hero reveal">
+        <div class="about-avatar">
+          <span class="avatar-ring"><span class="avatar-img">彩</span></span>
+        </div>
+        <div>
+          <div class="ph-en" style="margin-bottom:8px">ABOUT THE STATION</div>
+          <h1 class="grad-text" style="font-size:clamp(28px,4.4vw,44px);margin-bottom:8px" id="aboutName">彩霞</h1>
+          <div id="aboutRole" style="font-size:14px;color:var(--accent);letter-spacing:.14em;margin-bottom:12px">星云志主理人</div>
+          <p id="aboutDesc" style="font-size:14px;color:var(--text-2);max-width:640px;line-height:1.9"></p>
+          <div class="hero-meta" id="aboutMeta" style="margin-top:18px"></div>
+          <div class="flex gap-2 mt-4" style="flex-wrap:wrap">
+            <button class="btn" id="copyMail" type="button">
+              <span class="morph"></span>复制联系邮箱
+            </button>
+            <a class="btn btn-primary" href="message.html">给我留言</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 个人履历时间线 ===== -->
+    <section class="container section">
+      <div class="section-title reveal">成长轨迹<span class="st-sub">MY TIMELINE</span></div>
+      <div class="card reveal" style="padding:22px 20px">
+        <div class="timeline-flat" id="aboutTimeline"></div>
+      </div>
+    </section>
+
+    <!-- ===== 技术栈 ===== -->
+    <section class="container section">
+      <div class="section-title reveal">开发技术栈<span class="st-sub">TECH STACK</span></div>
+      <div class="tech-grid" id="techGrid"></div>
+    </section>
+
+    <!-- ===== 特色功能 ===== -->
+    <section class="container section">
+      <div class="section-title reveal">网站特色功能<span class="st-sub">FEATURES</span></div>
+      <div class="tech-grid" id="featureGrid"></div>
+    </section>
+
+    <!-- ===== 运营说明（由 about.js 渲染）===== -->
+    <section class="container section">
+      <div class="section-title reveal">运营说明<span class="st-sub">OPERATION NOTES</span></div>
+      <div class="card reveal" style="padding:22px 20px" id="operationBody"></div>
+    </section>
+
+    <!-- ===== 数据统计 ===== -->
+    <section class="container section">
+      <div class="section-title reveal">全站数据总览<span class="st-sub">REAL-TIME STATISTICS</span></div>
+      <div class="stat-grid" id="statGrid"></div>
+    </section>
+  </main>
+
+  <div id="footerMount"></div>
+  <div id="toolbarMount"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/pages/about.js"></script>
+</body>
+</html>

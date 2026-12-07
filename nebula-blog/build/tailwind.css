@@ -1,0 +1,11 @@
+/* ==========================================================================
+ *  NEBULA BLOG · Tailwind 构建入口
+ *  --------------------------------------------------------------------------
+ *  用途：Tailwind CLI 的输入文件。执行以下命令重新构建产物：
+ *        npx tailwindcss -i ./build/tailwind.css -o ./css/tailwind.css --minify
+ *  说明：@tailwind 指令会被替换为对应层的全部工具类；
+ *        content 扫描范围见 tailwind.config.js（html + js）。
+ * ==========================================================================*/
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

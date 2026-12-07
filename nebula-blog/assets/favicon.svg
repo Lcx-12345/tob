@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- NEBULA favicon：赛博霓虹 N 标记 + 星环 -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6fe3ff"/>
+      <stop offset=".35" stop-color="#16f5d4"/>
+      <stop offset=".7" stop-color="#a855f7"/>
+      <stop offset="1" stop-color="#ff7a1a"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#080b18"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="url(#g)" stroke-width="2.5"/>
+  <ellipse cx="32" cy="32" rx="24" ry="8.5" fill="none" stroke="url(#g)" stroke-width="1.6" opacity=".8" transform="rotate(-18 32 32)"/>
+  <path d="M20 44V20l24 24V20" fill="none" stroke="url(#g)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="47" cy="15" r="3" fill="#16f5d4"/>
+</svg>
