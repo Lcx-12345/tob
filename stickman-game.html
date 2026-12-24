@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>火柴人跳跳乐</title>
+  <style>
+    :root { --ink: #20251f; --paper: #f7f1df; --red: #ef5a3c; --green: #3f7d58; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center; overflow: hidden;
+      color: var(--ink); background: #ded7c5;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .game {
+      position: relative; width: min(1060px, 96vw); height: min(650px, 92vh); min-height: 430px;
+      overflow: hidden; border: 3px solid var(--ink); border-radius: 18px;
+      background-color: var(--paper);
+      background-image: linear-gradient(#dce3dc 1px, transparent 1px);
+      background-size: 100% 34px;
+      box-shadow: 10px 12px 0 rgba(32,37,31,.18);
+    }
+    .game::before {
+      content: ""; position: absolute; inset: 0 auto 0 58px; width: 2px; background: #e9a49b; opacity: .7;
+    }
+    header {
+      position: absolute; z-index: 2; top: 24px; left: 82px; right: 28px;
+      display: flex; align-items: flex-start; justify-content: space-between; pointer-events: none;
+    }
+    .title { margin: 0; font-family: "Kaiti SC", "STKaiti", "KaiTi", cursive; font-size: clamp(26px, 4vw, 42px); line-height: 1; transform: rotate(-2deg); }
+    .title span { color: var(--red); }
+    .subtitle { margin: 9px 0 0; font-size: 12px; letter-spacing: 2px; opacity: .65; }
+    .scores { display: flex; gap: 10px; font-family: "Comic Sans MS", "Kaiti SC", cursive; font-weight: 700; }
+    .score-box { min-width: 86px; padding: 8px 13px; border: 2px solid var(--ink); border-radius: 9px; background: rgba(255,255,255,.55); text-align: right; }
+    .score-box small { display: block; font-size: 10px; letter-spacing: 2px; opacity: .55; }
+    .score-box b { font-size: 25px; font-variant-numeric: tabular-nums; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: manipulation; }
+    .hint {
+      position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%);
+      padding: 8px 15px; border-radius: 30px; background: var(--ink); color: var(--paper);
+      font-size: 12px; letter-spacing: 1px; white-space: nowrap; pointer-events: none;
+    }
+    .overlay {
+      position: absolute; z-index: 3; inset: 0; display: grid; place-content: center; text-align: center;
+      background: rgba(247,241,223,.72); backdrop-filter: blur(2px); transition: opacity .18s;
+    }
+    .overlay.hidden { opacity: 0; pointer-events: none; }
+    .card { transform: rotate(-1deg); }
+    .card h2 { margin: 0; font-family: "Kaiti SC", "STKaiti", "KaiTi", cursive; font-size: clamp(38px, 6vw, 66px); }
+    .card p { margin: 12px 0 24px; font-size: 14px; line-height: 1.8; }
+    button {
+      cursor: pointer; border: 3px solid var(--ink); border-radius: 12px; padding: 13px 30px;
+      background: var(--red); color: white; box-shadow: 5px 5px 0 var(--ink);
+      font: 700 17px "PingFang SC", "Microsoft YaHei", sans-serif; transition: transform .1s, box-shadow .1s;
+    }
+    button:hover { transform: translate(-2px,-2px); box-shadow: 7px 7px 0 var(--ink); }
+    button:active { transform: translate(3px,3px); box-shadow: 2px 2px 0 var(--ink); }
+    .new-best { display: none; color: var(--red); font-weight: 800; }
+    @media (max-width: 600px) {
+      .game::before { left: 28px; }
+      header { left: 46px; right: 16px; top: 18px; }
+      .subtitle { display: none; }
+      .score-box { min-width: 62px; padding: 5px 8px; }
+      .score-box b { font-size: 20px; }
+      .best { display: none; }
+      .hint { bottom: 14px; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game" id="game">
+    <header>
+      <div>
+        <h1 class="title">火柴人<span>跳跳乐</span></h1>
+        <p class="subtitle">跳过障碍，看看你能跑多远！</p>
+      </div>
+      <div class="scores">
+        <div class="score-box best"><small>BEST</small><b id="best">0</b></div>
+        <div class="score-box"><small>SCORE</small><b id="score">0</b></div>
+      </div>
+    </header>
+    <canvas id="canvas" aria-label="火柴人跑酷游戏"></canvas>
+    <div class="hint">空格 / ↑ / 点击屏幕 跳跃 · 支持二段跳</div>
+    <div class="overlay" id="overlay">
+      <div class="card">
+        <h2 id="overlay-title">准备起跑！</h2>
+        <p id="overlay-text">越过墨水瓶，别被绊倒。<br/>按空格或点击屏幕开始。</p>
+        <button id="start">开始游戏 →</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const canvas = document.querySelector('#canvas');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.querySelector('#score');
+    const bestEl = document.querySelector('#best');
+    const overlay = document.querySelector('#overlay');
+    const overlayTitle = document.querySelector('#overlay-title');
+    const overlayText = document.querySelector('#overlay-text');
+    const startBtn = document.querySelector('#start');
+
+    let W = 0, H = 0, ground = 0, dpr = 1;
+    let state = 'ready', score = 0, best = Number(localStorage.getItem('stickman-best') || 0);
+    let speed = 340, obstacles = [], clouds = [], particles = [];
+    let last = 0, spawnTimer = 0, runTime = 0, shake = 0;
+    const player = { x: 120, y: 0, vy: 0, jumps: 0, onGround: true };
+
+    bestEl.textContent = best;
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      W = rect.width; H = rect.height;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ground = H - Math.max(82, H * 0.17);
+      player.x = Math.max(72, W * 0.14);
+      if (player.onGround || state === 'ready') player.y = ground;
+      clouds = Array.from({ length: 4 }, (_, i) => ({
+        x: (W / 4) * i + 80, y: 100 + (i % 2) * 55, s: .7 + (i % 3) * .25
+      }));
+    }
+    window.addEventListener('resize', resize);
+
+    function reset() {
+      score = 0; speed = 340; obstacles = []; particles = [];
+      spawnTimer = 1.15; runTime = 0; shake = 0;
+      player.y = ground; player.vy = 0; player.jumps = 0; player.onGround = true;
+      scoreEl.textContent = '0';
+    }
+
+    function startGame() {
+      reset(); state = 'playing'; overlay.classList.add('hidden'); last = performance.now();
+    }
+
+    function gameOver() {
+      state = 'over'; shake = 10;
+      const rounded = Math.floor(score);
+      const isBest = rounded > best;
+      if (isBest) {
+        best = rounded; localStorage.setItem('stickman-best', best); bestEl.textContent = best;
+      }
+      burst(player.x, player.y - 25, '#ef5a3c', 16);
+      setTimeout(() => {
+        overlayTitle.textContent = '哎呀，摔倒了！';
+        overlayText.innerHTML = `本次得分 <b>${rounded}</b>　最高 <b>${best}</b>${isBest ? '<br><span class="new-best">新纪录！</span>' : ''}<br>再试一次，一定能更远。`;
+        startBtn.textContent = '再跑一次 ↻';
+        overlay.classList.remove('hidden');
+      }, 350);
+    }
+
+    function jump() {
+      if (state === 'ready') return startGame();
+      if (state === 'over') {
+        if (performance.now() - last > 650) startGame();
+        return;
+      }
+      if (player.jumps < 2) {
+        player.vy = player.jumps === 0 ? -735 : -640;
+        player.jumps++; player.onGround = false;
+        burst(player.x - 5, player.y, '#8b9287', 6);
+      }
+    }
+
+    function spawnObstacle() {
+      const type = Math.random();
+      const h = 34 + Math.random() * 34;
+      obstacles.push({
+        x: W + 45, w: type > .78 ? 42 : 24 + Math.random() * 12,
+        h, kind: type > .78 ? 'bottle' : type > .45 ? 'spike' : 'block',
+        passed: false
+      });
+      spawnTimer = 1.05 + Math.random() * .65 - Math.min(.28, score / 2500);
+    }
+
+    function burst(x, y, color, count) {
+      for (let i = 0; i < count; i++) particles.push({
+        x, y, vx: (Math.random() - .5) * 260, vy: -Math.random() * 220,
+        life: .5 + Math.random() * .35, color, r: 2 + Math.random() * 3
+      });
+    }
+
+    function update(dt) {
+      runTime += dt;
+      speed = Math.min(650, 340 + score * 1.15);
+      score += dt * 10;
+      scoreEl.textContent = Math.floor(score);
+
+      player.vy += 2050 * dt;
+      player.y += player.vy * dt;
+      if (player.y >= ground) {
+        player.y = ground; player.vy = 0; player.jumps = 0; player.onGround = true;
+      }
+
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) spawnObstacle();
+      for (const o of obstacles) o.x -= speed * dt;
+      obstacles = obstacles.filter(o => o.x + o.w > -60);
+
+      for (const o of obstacles) {
+        const px = player.x - 13, py = player.y - 55, pw = 27, ph = 55;
+        if (px + pw > o.x + 4 && px < o.x + o.w - 4 && py + ph > ground - o.h + 7 && py < ground) {
+          gameOver(); break;
+        }
+      }
+
+      for (const p of particles) {
+        p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 500 * dt;
+      }
+      particles = particles.filter(p => p.life > 0);
+      if (shake > 0) shake = Math.max(0, shake - 45 * dt);
+    }
+
+    function line(x1, y1, x2, y2, width = 4, color = '#20251f') {
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    }
+
+    function drawStickman() {
+      const x = player.x, y = player.y;
+      const t = runTime * 13;
+      const airborne = !player.onGround;
+      ctx.save();
+      ctx.translate(x, y);
+      if (state === 'over') ctx.rotate(-.5);
+
+      const height = Math.max(0, ground - player.y);
+      ctx.globalAlpha = Math.max(.08, .2 - height / 900);
+      ctx.fillStyle = '#20251f';
+      ctx.beginPath(); ctx.ellipse(0, ground - y + 4, 24 - height * .015, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = '#f7f1df'; ctx.strokeStyle = '#20251f'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, -65, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      line(0, -53, 0, -28);
+      const arm = airborne ? -.8 : Math.sin(t) * .75;
+      const arm2 = airborne ? .5 : -Math.sin(t) * .75;
+      line(0, -46, Math.sin(arm) * 17, -46 + Math.cos(arm) * 13);
+      line(0, -46, Math.sin(arm2) * 17, -46 + Math.cos(arm2) * 13);
+      if (airborne) {
+        line(0, -28, -12, -10); line(-12, -10, -22, -17);
+        line(0, -28, 13, -11); line(13, -11, 23, -8);
+      } else {
+        const leg1 = Math.sin(t) * 18, leg2 = -leg1;
+        line(0, -28, leg1 * .55, -13); line(leg1 * .55, -13, leg1, 0);
+        line(0, -28, leg2 * .55, -13); line(leg2 * .55, -13, leg2, 0);
+      }
+      line(-2, -51, -17, -55, 4, '#ef5a3c');
+      line(-15, -54, -24 + Math.sin(runTime * 10) * 4, -49, 3, '#ef5a3c');
+      ctx.restore();
+    }
+
+    function drawObstacle(o) {
+      const y = ground - o.h;
+      ctx.save();
+      if (o.kind === 'block') {
+        ctx.fillStyle = '#3f7d58'; ctx.strokeStyle = '#20251f'; ctx.lineWidth = 3;
+        ctx.fillRect(o.x, y, o.w, o.h); ctx.strokeRect(o.x, y, o.w, o.h);
+        line(o.x + 6, y + 8, o.x + o.w - 7, y + 8, 2, '#f7f1df');
+      } else if (o.kind === 'spike') {
+        ctx.fillStyle = '#ef5a3c'; ctx.strokeStyle = '#20251f'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(o.x, ground); ctx.lineTo(o.x + o.w / 2, y); ctx.lineTo(o.x + o.w, ground);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#20251f';
+        ctx.fillRect(o.x + 7, y, o.w - 14, 10);
+        ctx.beginPath(); ctx.roundRect(o.x + 2, y + 8, o.w - 4, o.h - 8, 6); ctx.fill();
+        ctx.fillStyle = '#f7f1df'; ctx.font = 'bold 11px cursive'; ctx.textAlign = 'center';
+        ctx.fillText('墨', o.x + o.w / 2, y + o.h / 2 + 5);
+      }
+      ctx.restore();
+    }
+
+    function drawScenery() {
+      ctx.strokeStyle = 'rgba(32,37,31,.18)'; ctx.lineWidth = 2;
+      for (const c of clouds) {
+        const x = ((c.x - runTime * speed * .035) % (W + 240) + W + 240) % (W + 240) - 100;
+        ctx.save(); ctx.translate(x, c.y); ctx.scale(c.s, c.s);
+        ctx.beginPath(); ctx.arc(0, 0, 18, Math.PI, 0); ctx.arc(22, -8, 23, Math.PI, 0);
+        ctx.arc(48, 0, 17, Math.PI, 0); ctx.lineTo(65, 8); ctx.lineTo(-17, 8); ctx.closePath(); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.strokeStyle = 'rgba(63,125,88,.45)'; ctx.lineWidth = 2;
+      for (let i = 0; i < 12; i++) {
+        const x = ((i * 137 - runTime * speed * .12) % (W + 100) + W + 100) % (W + 100);
+        const y = ground + 34 + (i % 3) * 17;
+        line(x, y, x - 4, y - 9, 2, 'rgba(63,125,88,.45)');
+        line(x, y, x + 5, y - 7, 2, 'rgba(63,125,88,.45)');
+      }
+      line(35, ground + 2, W - 28, ground + 2, 4);
+      const offset = (runTime * speed) % 42;
+      for (let x = -offset; x < W; x += 42) line(x, ground + 10, x - 10, ground + 21, 2, 'rgba(32,37,31,.25)');
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      if (shake > 0) ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+      drawScenery();
+      for (const o of obstacles) drawObstacle(o);
+      drawStickman();
+      for (const p of particles) {
+        ctx.globalAlpha = Math.max(0, p.life * 1.5); ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function loop(now) {
+      const dt = Math.min((now - last) / 1000, .033) || 0;
+      last = now;
+      if (state === 'playing') update(dt);
+      else if (state === 'ready') runTime += dt;
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('keydown', e => {
+      if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) { e.preventDefault(); jump(); }
+    });
+    canvas.addEventListener('pointerdown', jump);
+    startBtn.addEventListener('click', e => { e.stopPropagation(); startGame(); });
+    document.querySelector('#game').addEventListener('pointerdown', e => {
+      if (e.target !== startBtn && !startBtn.contains(e.target)) jump();
+    });
+
+    resize();
+    player.y = ground;
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
