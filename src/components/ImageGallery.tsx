@@ -6,11 +6,11 @@ import { Upload, Search, Filter } from 'lucide-react';
 export function ImageGallery() {
   const {
     images,
+    allTags,
     searchQuery,
     selectedTags,
     isLoading,
     error,
-    uploadProgress,
     uploadImage,
     searchImages,
     filterImages,
@@ -49,10 +49,6 @@ export function ImageGallery() {
     filterImages(newTags);
   };
 
-  const allTags = Array.from(
-    new Set(images.flatMap(image => image.tags))
-  );
-
   return (
     <div className="w-full max-w-7xl mx-auto p-4">
       <div className="mb-8">
@@ -87,18 +83,6 @@ export function ImageGallery() {
             </button>
           </div>
         </div>
-
-        {uploadProgress !== null && (
-          <div className="mb-4">
-            <div className="h-2 bg-white/10 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-green-500 rounded-full transition-all"
-                style={{ width: `${uploadProgress}%` }}
-              />
-            </div>
-            <p className="text-sm text-neutral-400 mt-1">Uploading: {uploadProgress}%</p>
-          </div>
-        )}
 
         {error && (
           <div className="mb-4 p-4 rounded-lg bg-red-500/20 border border-red-500/30">

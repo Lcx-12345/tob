@@ -1,6 +1,27 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useImageStore } from '@/store/imageStore';
 import { Image } from '@/types';
+
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error ?? new Error('Failed to read file'));
+    reader.onabort = () => reject(new Error('File reading aborted'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function getImageSize(url: string): Promise<{ width: number; height: number }> {
+  return new Promise((resolve) => {
+    const image = new window.Image();
+    image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
+    image.onerror = () => resolve({ width: 0, height: 0 });
+    image.src = url;
+  });
+}
 
 export function useImage() {
   const {
@@ -20,8 +41,6 @@ export function useImage() {
     clearError
   } = useImageStore();
 
-  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
-
   const filteredImages = useMemo(() => {
     let result = rawImages;
     if (searchQuery) {
@@ -40,52 +59,51 @@ export function useImage() {
     return result;
   }, [rawImages, searchQuery, selectedTags]);
 
+  const allTags = useMemo(
+    () => Array.from(new Set(rawImages.flatMap((img) => img.tags))),
+    [rawImages]
+  );
+
   const uploadImage = useCallback(async (file: File): Promise<Image | null> => {
+    if (!file.type.startsWith('image/')) {
+      setError('Only image files can be uploaded');
+      return null;
+    }
+    if (file.size > MAX_IMAGE_SIZE) {
+      setError('Image size must not exceed 10 MB');
+      return null;
+    }
+
     try {
       setLoading(true);
       setError(null);
-      setUploadProgress(0);
 
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const url = e.target?.result as string;
+      const url = await readFileAsDataUrl(file);
+      const { width, height } = await getImageSize(url);
+      const newImage: Image = {
+        id: Date.now().toString(),
+        title: file.name,
+        url,
+        description: '',
+        tags: [],
+        createdAt: new Date().toISOString(),
+        width,
+        height,
+        size: file.size
+      };
 
-          let progress = 0;
-          const interval = setInterval(() => {
-            progress += 10;
-            setUploadProgress(progress);
-            if (progress >= 100) {
-              clearInterval(interval);
-              setUploadProgress(null);
-
-              const newImage: Image = {
-                id: Date.now().toString(),
-                title: file.name,
-                url,
-                description: '',
-                tags: [],
-                createdAt: new Date().toISOString(),
-                width: 0,
-                height: 0,
-                size: file.size
-              };
-
-              addImage(newImage);
-              setLoading(false);
-              resolve(newImage);
-            }
-          }, 200);
-        };
-        reader.readAsDataURL(file);
-      });
+      addImage(newImage);
+      // 清空筛选条件，避免新上传的图片被当前搜索/标签过滤掉而“看起来上传失败”
+      setSearchQuery('');
+      setSelectedTags([]);
+      setLoading(false);
+      return newImage;
     } catch {
       setError('Failed to upload image');
       setLoading(false);
-      setUploadProgress(null);
       return null;
     }
-  }, [addImage, setError, setLoading]);
+  }, [addImage, setError, setLoading, setSearchQuery, setSelectedTags]);
 
   const searchImages = useCallback((query: string) => {
     setSearchQuery(query);
@@ -109,12 +127,12 @@ export function useImage() {
 
   return {
     images: filteredImages,
+    allTags,
     currentImage,
     searchQuery,
     selectedTags,
     isLoading,
     error,
-    uploadProgress,
     uploadImage,
     searchImages,
     filterImages,

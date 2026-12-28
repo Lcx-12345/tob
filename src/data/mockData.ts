@@ -6,32 +6,36 @@ export const mockTracks: Track[] = [
     title: 'Summer Vibes',
     artist: 'John Doe',
     artwork: 'https://picsum.photos/200',
-    url: 'https://example.com/song1.mp3',
-    duration: 180
+    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+    duration: 180,
+    genre: 'Pop'
   },
   {
     id: '2',
     title: 'Midnight Drive',
     artist: 'Luna Ray',
     artwork: 'https://picsum.photos/200',
-    url: 'https://example.com/song2.mp3',
-    duration: 224
+    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
+    duration: 224,
+    genre: 'Electronic'
   },
   {
     id: '3',
     title: 'Ocean Breeze',
     artist: 'The Waves',
     artwork: 'https://picsum.photos/200',
-    url: 'https://example.com/song3.mp3',
-    duration: 197
+    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3',
+    duration: 197,
+    genre: 'Rock'
   },
   {
     id: '4',
     title: 'Neon Lights',
     artist: 'Synthia',
     artwork: 'https://picsum.photos/200',
-    url: 'https://example.com/song4.mp3',
-    duration: 256
+    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3',
+    duration: 256,
+    genre: 'Jazz'
   }
 ];
 

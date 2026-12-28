@@ -14,6 +14,7 @@ interface MusicStore {
 
   playTrack: (track: Track) => void;
   pauseTrack: () => void;
+  stopTrack: () => void;
   setVolume: (volume: number) => void;
   setSearchQuery: (query: string) => void;
   setSelectedGenre: (genre: string) => void;
@@ -32,6 +33,7 @@ export const useMusicStore = create<MusicStore>((set) => ({
 
   playTrack: (track) => set({ currentTrack: track, isPlaying: true }),
   pauseTrack: () => set({ isPlaying: false }),
+  stopTrack: () => set({ currentTrack: null, isPlaying: false }),
   setVolume: (volume) => set({ volume }),
   setSearchQuery: (query) => set({ searchQuery: query }),
   setSelectedGenre: (genre) => set({ selectedGenre: genre })

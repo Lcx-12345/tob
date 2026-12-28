@@ -26,13 +26,12 @@ export function ImageDetails({ image, onClose }: ImageDetailsProps) {
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
+    const date = new Date(dateString);
+    // 纯日期串（如 2024-01-15）只显示日期，避免把 UTC 零点转成本地时间后多出 08:00
+    const options: Intl.DateTimeFormatOptions = dateString.length > 10
+      ? { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }
+      : { year: 'numeric', month: 'long', day: 'numeric' };
+    return date.toLocaleString('en-US', options);
   };
 
   const formatFileSize = (bytes: number) => {

@@ -1,12 +1,11 @@
 import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { Play, TrendingUp, Music } from 'lucide-react';
 import { useMusicStore } from '@/store/musicStore';
 import { mockTracks, mockArtists, mockAlbums, mockPlaylists, genres } from '@/data/mockData';
 import { TrackCard } from '@/components/TrackCard';
 
 export default function Home() {
-  const { playTrack, setSearchQuery, setSelectedGenre } = useMusicStore();
+  const { playTrack, setSearchQuery, setSelectedGenre, selectedGenre } = useMusicStore();
 
   useEffect(() => {
     const store = useMusicStore.getState();
@@ -21,11 +20,14 @@ export default function Home() {
   }, []);
 
   const featuredTrack = mockTracks[0];
-  const trendingTracks = mockTracks.slice(0, 4);
+  const matchedTracks = selectedGenre
+    ? mockTracks.filter((track) => track.genre === selectedGenre)
+    : mockTracks;
+  const trendingTracks = matchedTracks.slice(0, 4);
   const popularGenres = genres.slice(0, 6);
 
   const handleGenreClick = (genre: string) => {
-    setSelectedGenre(genre);
+    setSelectedGenre(selectedGenre === genre ? '' : genre);
     setSearchQuery('');
   };
 
@@ -42,10 +44,10 @@ export default function Home() {
               </h1>
               <p className="text-xl mb-8 text-purple-100">Listen to millions of songs, create playlists, and discover new artists on our immersive music platform.</p>
               <div className="flex flex-col sm:flex-row gap-4">
-                <Link
-                  to="/"
+                <a
+                  href="#trending"
                   className="bg-orange-500 hover:bg-orange-600 text-white px-8 py-3 rounded-full font-semibold transition-colors text-center"
-                >Start Exploring</Link>
+                >Start Exploring</a>
                 <button
                   onClick={() => playTrack(featuredTrack)}
                   className="bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-8 py-3 rounded-full font-semibold transition-colors flex items-center justify-center space-x-2"
@@ -81,24 +83,30 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 py-16">
+      <section id="trending" className="max-w-7xl mx-auto px-4 py-16">
         <div className="flex items-center space-x-3 mb-8">
           <TrendingUp className="w-6 h-6 text-purple-600" />
-          <h2 className="text-3xl font-bold text-gray-900">Trending Now</h2>
+          <h2 className="text-3xl font-bold text-gray-900">
+            {selectedGenre ? `${selectedGenre} Tracks` : 'Trending Now'}
+          </h2>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {trendingTracks.map((track) => (
-            <TrackCard key={track.id} track={track} />
-          ))}
-        </div>
+        {trendingTracks.length === 0 ? (
+          <p className="text-gray-500">No tracks in this genre yet.</p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {trendingTracks.map((track) => (
+              <TrackCard key={track.id} track={track} />
+            ))}
+          </div>
+        )}
         <div className="text-center mt-8">
-          <Link
-            to="/"
+          <a
+            href="#albums"
             className="inline-flex items-center space-x-2 text-purple-600 hover:text-purple-700 font-semibold"
           >
-            <span>View All Trending</span>
+            <span>Browse All Albums</span>
             <TrendingUp className="w-4 h-4" />
-          </Link>
+          </a>
         </div>
       </section>
 
@@ -113,7 +121,11 @@ export default function Home() {
               <button
                 key={genre}
                 onClick={() => handleGenreClick(genre)}
-                className="group relative overflow-hidden rounded-xl aspect-square bg-gradient-to-br from-purple-400 to-orange-400 hover:from-purple-500 hover:to-orange-500 transition-all duration-300 transform hover:scale-105"
+                className={`group relative overflow-hidden rounded-xl aspect-square transition-all duration-300 transform hover:scale-105 ${
+                  selectedGenre === genre
+                    ? 'bg-gradient-to-br from-purple-600 to-orange-500 ring-4 ring-purple-300'
+                    : 'bg-gradient-to-br from-purple-400 to-orange-400 hover:from-purple-500 hover:to-orange-500'
+                }`}
               >
                 <div className="absolute inset-0 bg-black bg-opacity-20 group-hover:bg-opacity-10 transition-all"></div>
                 <div className="relative h-full flex items-center justify-center">
@@ -127,7 +139,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 py-16">
+      <section id="albums" className="max-w-7xl mx-auto px-4 py-16">
         <h2 className="text-3xl font-bold text-gray-900 mb-8">Recent Albums</h2>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {mockAlbums.map((album) => (
@@ -140,7 +152,10 @@ export default function Home() {
                 />
                 <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-300 flex items-center justify-center">
                   <button
-                    onClick={() => playTrack(album.tracks[0])}
+                    onClick={() => {
+                      const firstTrack = album.tracks[0];
+                      if (firstTrack) playTrack(firstTrack);
+                    }}
                     className="w-12 h-12 bg-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transform scale-75 group-hover:scale-100 transition-all duration-300"
                   >
                     <Play className="w-5 h-5 text-gray-900 ml-0.5" />

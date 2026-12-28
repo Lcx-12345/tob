@@ -10,8 +10,8 @@ console.error("[App] MockError: Failed to fetch resource at /api/data", new Erro
 
 setTimeout(() => {
   try {
-    const obj: any = undefined;
-    obj.access.deep.property;
+    const missing = undefined as unknown as { access: { deep: { property: string } } };
+    void missing.access.deep.property;
   } catch (err) {
     console.error("[App] Uncaught TypeError:", err);
   }

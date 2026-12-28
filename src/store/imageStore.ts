@@ -34,10 +34,14 @@ export const useImageStore = create<ImageStore>((set) => ({
   updateImage: (id, updates) => set((state) => ({
     images: state.images.map((image) =>
       image.id === id ? { ...image, ...updates } : image
-    )
+    ),
+    currentImage: state.currentImage?.id === id
+      ? { ...state.currentImage, ...updates }
+      : state.currentImage
   })),
   deleteImage: (id) => set((state) => ({
-    images: state.images.filter((image) => image.id !== id)
+    images: state.images.filter((image) => image.id !== id),
+    currentImage: state.currentImage?.id === id ? null : state.currentImage
   })),
   setCurrentImage: (image) => set({ currentImage: image }),
   setSearchQuery: (query) => set({ searchQuery: query }),
