@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Music, Image, Disc3 } from 'lucide-react';
+import { Music, Image, Disc3, Zap } from 'lucide-react';
 
 export function Navbar() {
   return (
@@ -7,9 +7,9 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
         <NavLink to="/" className="flex items-center gap-2 text-xl font-bold text-white">
           <Disc3 className="w-6 h-6 text-green-500" />
-          <span>SoundGallery</span>
+          <span className="hidden sm:inline">SoundGallery</span>
         </NavLink>
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4 sm:gap-6">
           <NavLink
             to="/"
             end
@@ -32,6 +32,17 @@ export function Navbar() {
           >
             <Image className="w-4 h-4" />
             <span>Images</span>
+          </NavLink>
+          <NavLink
+            to="/run"
+            className={({ isActive }) =>
+              `flex items-center gap-1.5 font-medium transition-colors ${
+                isActive ? 'text-green-500' : 'text-gray-300 hover:text-white'
+              }`
+            }
+          >
+            <Zap className="w-4 h-4" />
+            <span>快跑</span>
           </NavLink>
         </div>
       </div>
