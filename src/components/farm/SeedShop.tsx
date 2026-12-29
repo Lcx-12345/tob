@@ -27,7 +27,7 @@ export function SeedShop({ coins, level, seeds, selectedSeed, onSelect, onBuy }:
       </header>
       <p className="mt-1 text-[11px] text-stone-500">点卡片选种子，买好后去农田播种。</p>
 
-      <div className="mt-3 max-h-[360px] space-y-2 overflow-y-auto pr-1">
+      <div className="mt-3 max-h-[430px] space-y-2 overflow-y-auto pr-1">
         {CROP_ORDER.map((cropId) => {
           const crop = CROPS[cropId];
           const locked = level < crop.unlockLevel;

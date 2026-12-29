@@ -88,7 +88,12 @@ export function FarmPlot({ plot, index, now, selectedSeed, onPlant, onWater, onH
   }
 
   return (
-    <div className={cn(SOIL, "p-2")}>
+    <div
+      onClick={() => {
+        if (!plot.watered) onWater(index);
+      }}
+      className={cn(SOIL, "p-2", !plot.watered && "cursor-pointer transition-transform hover:-translate-y-0.5")}
+    >
       <span aria-hidden className="pointer-events-none absolute inset-0 opacity-70" style={SOIL_LINES} />
       <span className="absolute right-1.5 top-1.5 z-10 rounded-full bg-sky-500/90 px-1.5 py-0.5 text-[9px] font-bold text-white">
         {plot.watered ? "已浇水" : "生长中"}
@@ -116,7 +121,10 @@ export function FarmPlot({ plot, index, now, selectedSeed, onPlant, onWater, onH
         ) : (
           <button
             type="button"
-            onClick={() => onWater(index)}
+            onClick={(event) => {
+              event.stopPropagation();
+              onWater(index);
+            }}
             className="mt-1.5 flex w-full items-center justify-center gap-1 rounded-lg bg-sky-400/90 py-1 text-[10px] font-bold text-sky-950 transition-colors hover:bg-sky-300"
           >
             <Droplets className="h-3 w-3" />

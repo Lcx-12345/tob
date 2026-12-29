@@ -12,3 +12,39 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+@keyframes farm-sway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+@keyframes farm-drift {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(18px); }
+}
+
+@keyframes farm-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.animate-farm-sway {
+  animation: farm-sway 3.2s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+
+.animate-farm-drift {
+  animation: farm-drift 9s ease-in-out infinite;
+}
+
+.animate-farm-float {
+  animation: farm-float 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-farm-sway,
+  .animate-farm-drift,
+  .animate-farm-float {
+    animation: none;
+  }
+}
